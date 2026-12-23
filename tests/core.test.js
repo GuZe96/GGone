@@ -132,14 +132,14 @@ test('settings: saved, checked, damaged file set aside', (t) => {
   assert.deepStrictEqual(new Store(file).load(), { lang: '', keep: ['steam:1'], folders: null, deckforge: '', updates: true });
   fs.writeFileSync(file, '{'); assert.deepStrictEqual(new Store(file).load().keep, []); assert.ok(fs.readdirSync(dir).some((f) => f.includes('.broken-')));
 });
-test('new version: comparison, silence if GitHub does not answer, exe only with its fingerprint', async () => {
+test('new version: comparison, clear error if GitHub does not answer, exe only with its fingerprint', async () => {
   assert.deepStrictEqual([['1.10.0', '1.9.9'], ['v2.0', '1.9'], ['1.0.0', '1.0.0'], ['1.0.0', '1.1.0'], ['foo', '1.0.0']].map(([a, b]) => newer(a, b)), [true, true, false, false, false]);
   const reply = (ok, tag, assets) => async () => ({ ok, json: async () => ({ tag_name: tag, assets }) }), sha256 = 'a'.repeat(64);
   const exe = (digest) => [{ name: 'GGone-portable.exe.sha256', digest: 'sha256:' + 'b'.repeat(64) }, { name: 'GGone-portable.exe', browser_download_url: 'https://x/y.exe', digest }];
   assert.deepStrictEqual(await checkUpdate('1.0.0', reply(true, 'v1.2.0', exe('sha256:' + sha256))), { version: '1.2.0', url: 'https://x/y.exe', sha256 });
   assert.deepStrictEqual(await checkUpdate('1.0.0', reply(true, 'v1.2.0', exe(null))), { version: '1.2.0' });
-  assert.strictEqual(await checkUpdate('1.2.0', reply(true, 'v1.2.0')), null); assert.strictEqual(await checkUpdate('1.0.0', reply(false)), null);
-  assert.strictEqual(await checkUpdate('1.0.0', async () => { throw new Error('network'); }), null);
+  assert.strictEqual(await checkUpdate('1.2.0', reply(true, 'v1.2.0')), null); await assert.rejects(checkUpdate('1.0.0', reply(false)), /GitHub does not answer/);
+  await assert.rejects(checkUpdate('1.0.0', async () => { throw new Error('network'); }), /GitHub does not answer/);
 });
 test('update: waits until the exe is free, then swaps it; a damaged download changes nothing; other files stay', async (t) => {
   const { createHash } = require('crypto'), { spawn, execFileSync } = require('child_process');

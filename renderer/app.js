@@ -40,9 +40,10 @@ function drawTop() {
     S.note && el('p', { class: 'note', role: 'status' }, S.note),
     el('div', { class: 'disks' }, S.disks.map(drawDisk)));
 }
-function drawUpdate({ version, ready, error }) {
-  const text = ready ? tr('Version {0} is ready: it starts the next time you open GGone.', version) : error ? tr('Version {0} is available, but it could not be installed: {1}', version, error) : tr('Version {0} is available.', version);
-  return el('div', { class: 'update', role: 'status' }, el('span', {}, text), ready ? btn(tr('Restart now'), guard(() => api.restart()), 'sm on') : btn(tr('Open the page'), guard(() => api.openRelease()), 'sm on'));
+const updateText = ({ version, ready, error }) => (ready ? tr('Version {0} is ready: it starts the next time you open GGone.', version) : error ? tr('Version {0} is available, but it could not be installed: {1}', version, error) : tr('Version {0} is available.', version));
+const restartButton = () => btn(tr('Restart now'), guard(() => api.restart()), 'sm on');
+function drawUpdate(u) {
+  return el('div', { class: 'update', role: 'status' }, el('span', {}, updateText(u)), u.ready ? restartButton() : btn(tr('Open the page'), guard(() => api.openRelease()), 'sm on'));
 }
 const coffee = () => el('button', { type: 'button', class: 'btn kofi', onclick: guard(() => api.kofi()) }, el('img', { src: 'coffee.svg', alt: '' }), tr('Buy me a coffee'));
 function drawDisk({ disk, total, free }) {
@@ -230,6 +231,15 @@ function settings() {
   const save = guard(async (change) => { S.cfg = await api.save(change); await refresh(); settings(); });
   const lang = el('select', { id: 'lang', onchange: guard((e) => api.lang(e.target.value)) }, el('option', { value: '' }, tr('Same as Windows')), Object.entries(LANGS).map(([k, n]) => el('option', { value: k, selected: S.cfg.lang === k }, n)));
   const box = el('input', { type: 'checkbox', onchange: guard(async () => { S.cfg = await api.save({ updates: box.checked }); }) }), updates = el('label', { class: 'tick' }, box, tr('Update by itself'));
+  const answer = el('p', { class: 'hint answer', role: 'status' }, S.update && updateText(S.update));
+  const check = btn(tr('Check for updates'), async () => {
+    check.disabled = true; check.textContent = tr('Checking…'); answer.textContent = '';
+    try {
+      const u = S.update = await api.checkUpdate(); answer.textContent = u ? updateText(u) : tr('You have the latest version.'); draw();
+      if (u && u.ready) { const b = restartButton(); check.replaceWith(b); b.focus(); }
+    } catch (e) { answer.textContent = e.message; }
+    check.disabled = false; check.textContent = tr('Check for updates'); if (check.isConnected) check.focus();
+  }, 'sm');
   box.checked = S.cfg.updates; dialogIds = null;
   $('dlg').replaceChildren(el('h2', {}, tr('Settings')),
     el('label', { for: 'lang' }, tr('Language')), lang,
@@ -238,9 +248,9 @@ function settings() {
     btn(tr('Add folder…'), guard(async () => { const f = await api.pickFolder(); if (f && !S.folders.includes(f)) await save({ folders: [...S.folders, f] }); }), 'sm'),
     el('h3', {}, tr('DeckForge history')), el('p', { class: 'hint' }, tr('Adds the hours the stores do not know. It is only read.')),
     el('div', { class: 'line' }, el('span', {}, S.usageFile || tr('Not found')), S.cfg.deckforge && btn(tr('Find it by itself'), () => save({ deckforge: '' }), 'sm'), btn(tr('Choose…'), guard(async () => { const f = await api.pickUsage(); if (f) await save({ deckforge: f }); }), 'sm')),
-    el('h3', {}, tr('New versions')), el('p', { class: 'hint' }, tr('Looks on GitHub, downloads and checks the new version, uses it from the next start. Off = never connects.')),
-    updates,
-    el('div', { class: 'row end' }, el('span', { class: 'hint grow' }, `GGone ${S.version}`), coffee(), btn(tr('Close'), () => $('dlg').close())));
+    el('h3', {}, tr('New versions')), el('p', { class: 'hint' }, tr('Looks on GitHub, downloads and checks the new version, uses it from the next start. Off = connects only when you press the button.')),
+    updates, answer,
+    el('div', { class: 'row end' }, el('span', { class: 'hint' }, `GGone ${S.version}`), S.update && S.update.ready ? restartButton() : check, el('span', { class: 'grow' }), coffee(), btn(tr('Close'), () => $('dlg').close())));
   if (!$('dlg').open) $('dlg').showModal();
 }
 

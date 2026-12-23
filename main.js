@@ -52,19 +52,18 @@ async function runScan() {
 
 // --- New versions: the portable exe updates itself, a development copy only tells ---
 const EXE = process.env.PORTABLE_EXECUTABLE_FILE;
-let update = null, updating = false, restart = false; // { version, ready, error }
-async function lookForUpdate() {
-  if (!store.cfg.updates || updating || (update && update.ready)) return;
-  updating = true;
-  try {
-    const u = await checkUpdate(app.getVersion()); if (!u || (update && update.version === u.version)) return;
-    let ready = false, error;
-    if (EXE && u.url) try { await downloadUpdate(u, EXE); ready = true; } catch (e) { error = e.message; }
-    update = { version: u.version, ready, error }; emit('update', update);
-  } finally { updating = false; }
+let update = null, looking = null, asked = false, restart = false; // update = { version, ready, error }
+async function findUpdate(retry) {
+  if (update && update.ready) return;
+  const u = await checkUpdate(app.getVersion()); if (!u || (!retry && update && update.version === u.version)) return; // failed once: only the user tries again
+  let ready = false, error;
+  if (EXE && u.url) try { await downloadUpdate(u, EXE); ready = true; } catch (e) { error = e.message; }
+  update = { version: u.version, ready, error }; emit('update', update);
 }
+const lookForUpdate = (retry) => (looking = looking || findUpdate(retry).finally(() => { looking = null; }));
+const autoUpdate = () => { if (store.cfg.updates) lookForUpdate(false).catch(() => {}); }; // no connection: not worth a message
 app.on('will-quit', (e) => {
-  if (!update || !update.ready || !(restart || store.cfg.updates)) return;
+  if (!update || !update.ready || !(restart || asked || store.cfg.updates)) return;
   e.preventDefault(); runAfter(swapScript(EXE, update.version, restart)).catch(() => {}).finally(() => app.exit());
 });
 
@@ -83,7 +82,8 @@ const game = (id) => { const g = games.get(id); if (!g) throw new Error(tr('This
 const handlers = {
   init: () => ({ cfg: store.cfg, version: app.getVersion(), update }),
   scan: () => (scanning = scanning || runScan().finally(() => { scanning = null; })),
-  save: (change) => { const cfg = store.save(change); if (change.updates) lookForUpdate(); return cfg; },
+  save: (change) => { const cfg = store.save(change); if (change.updates) autoUpdate(); return cfg; },
+  checkUpdate: async () => { asked = true; await lookForUpdate(true); return update; }, // works even if the automatic one is off
   restart: () => { restart = true; app.quit(); },
   openRelease: () => shell.openExternal(RELEASES),
   kofi: () => shell.openExternal('https://ko-fi.com/guze96'),
@@ -142,6 +142,6 @@ else {
     if (waiting) { update = { version: waiting, ready: true }; if (!process.argv.includes('--updated')) { restart = true; return app.quit(); } }
     createWindow();
     if (EXE) setTimeout(() => dropOld(EXE), 15000);
-    setTimeout(lookForUpdate, 5000); setInterval(lookForUpdate, 3 * 3600 * 1000);
+    setTimeout(autoUpdate, 5000); setInterval(autoUpdate, 3 * 3600 * 1000);
   }).catch((e) => { dialog.showErrorBox('GGone', e.message); app.exit(1); });
 }

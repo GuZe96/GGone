@@ -20,7 +20,7 @@ If you find it useful, you can buy me a coffee:
 - **Keep** a game, and it is never suggested again.
 - **Uninstall** opens the official uninstaller of the store. Before that, it tells you what it knows about your saves.
 - **Leftovers**: when the game is gone, it shows what was left on the disk. You tick what to remove, and it goes to the Recycle Bin.
-- **Updates itself** from this page, after checking the SHA-256 fingerprint. It can be turned off in Settings.
+- **Updates itself** from this page, after checking the SHA-256 fingerprint. In Settings you can turn it off, or check for a new version yourself.
 
 ![The window that warns about saves before uninstalling](docs/en/uninstall.png)
 

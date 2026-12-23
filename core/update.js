@@ -19,15 +19,17 @@ function newer(a, b) {
   const i = x.findIndex((v, k) => v !== y[k]); return i >= 0 && x[i] > y[i];
 }
 // { version, url, sha256 }; url and sha256 are missing if the release has no verifiable exe.
-// null = nothing new, or GitHub not reachable: not an error worth showing
+// null = nothing new. If GitHub does not answer it fails: only the check asked by the user shows it
 async function checkUpdate(current, get = fetch) {
+  let release;
   try {
     const r = await get(`https://api.github.com/repos/${REPO}/releases/latest`, { headers, signal: AbortSignal.timeout(10000) });
-    if (!r.ok) return null;
-    const { tag_name: tag, assets = [] } = await r.json(); if (!tag || !newer(tag, current)) return null;
-    const exe = /^v?\d+\.\d+\.\d+$/.test(tag) && assets.find((a) => a.name === ASSET), sha = exe && /^sha256:([0-9a-f]{64})$/i.exec(exe.digest || '');
-    return { version: String(tag).replace(/^v/, ''), ...(sha && { url: exe.browser_download_url, sha256: sha[1].toLowerCase() }) };
-  } catch { return null; }
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    release = await r.json();
+  } catch { throw new Error(tr('GitHub does not answer. Check the connection and try again later.')); }
+  const { tag_name: tag, assets = [] } = release; if (!tag || !newer(tag, current)) return null;
+  const exe = /^v?\d+\.\d+\.\d+$/.test(tag) && assets.find((a) => a.name === ASSET), sha = exe && /^sha256:([0-9a-f]{64})$/i.exec(exe.digest || '');
+  return { version: String(tag).replace(/^v/, ''), ...(sha && { url: exe.browser_download_url, sha256: sha[1].toLowerCase() }) };
 }
 
 async function download(url, file) {

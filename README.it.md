@@ -20,7 +20,7 @@ Se ti è utile, puoi offrirmi un caffè:
 - **Tieni** un gioco e non viene più proposto.
 - **Disinstalla** apre il disinstallatore ufficiale del negozio. Prima ti dice quello che sa sui salvataggi.
 - **File residui**: quando il gioco non c'è più, mostra cosa è rimasto sul disco. Spunti cosa togliere, e finisce nel Cestino.
-- **Si aggiorna da solo** da questa pagina, dopo aver controllato l'impronta SHA-256. Puoi disattivarlo nelle Impostazioni.
+- **Si aggiorna da solo** da questa pagina, dopo aver controllato l'impronta SHA-256. Nelle Impostazioni puoi disattivarlo, o controllare tu se c'è una nuova versione.
 
 ![La finestra che avvisa sui salvataggi prima di disinstallare](docs/it/uninstall.png)
 

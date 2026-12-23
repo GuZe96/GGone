@@ -1,10 +1,9 @@
-# GGone 1.2.0
+# GGone 1.3.0
 
 *Testo in italiano più in basso.*
 
 ## What changes
-- **Leftovers.** When a game is gone, GGone shows what it left on the disk: rest of its folder, mods, Steam cache, dead shortcuts, settings and saves. You tick what to remove and it goes to the Recycle Bin. What may hold saves is never ticked for you.
-- **New icon and new look.** Lime and ink, with a "life bar" that shows at a glance how long ago you played each game.
+- **Check for updates** button in Settings, next to the version. It also works when the automatic update is off.
 
 ## Install
 Download `GGone-portable.exe`, put it in a folder of your own and start it. Settings stay in `GGoneData/` next to the exe.
@@ -22,11 +21,10 @@ Get-FileHash .\GGone-portable.exe
 
 ---
 
-# GGone 1.2.0 (italiano)
+# GGone 1.3.0 (italiano)
 
 ## Cosa cambia
-- **File residui.** Quando un gioco non c'è più, GGone mostra cosa ha lasciato sul disco: resti della cartella, mod, cache di Steam, collegamenti morti, impostazioni e salvataggi. Spunti cosa togliere e finisce nel Cestino. Quello che può contenere salvataggi non è mai già spuntato.
-- **Nuova icona e nuovo aspetto.** Lime e inchiostro, con una «barra della vita» che mostra a colpo d'occhio da quanto non giochi a ogni gioco.
+- Pulsante **Controlla aggiornamenti** nelle Impostazioni, accanto alla versione. Funziona anche con l'aggiornamento automatico spento.
 
 ## Installazione
 Scarica `GGone-portable.exe`, mettilo in una cartella tua e avvialo. Le impostazioni restano in `GGoneData/` accanto all'exe.
