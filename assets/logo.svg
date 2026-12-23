@@ -1,7 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-  <!-- a pile of games: the biggest one is being taken off the top -->
-  <defs><linearGradient id="tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26242f"/><stop offset="1" stop-color="#17161d"/></linearGradient></defs>
-  <rect x="8" y="8" width="240" height="240" rx="54" fill="url(#tile)"/>
-  <g fill="#fff"><rect x="52" y="168" width="152" height="34" rx="11"/><rect x="52" y="122" width="152" height="34" rx="11"/></g>
-  <rect x="62" y="58" width="152" height="34" rx="11" fill="#8b7bf7" transform="rotate(-14 138 75)"/>
+  <!-- "GG" on a 16x16 pixel grid: the second G crumbles and flies away, it is gone -->
+  <defs><linearGradient id="tile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dcff57"/><stop offset="1" stop-color="#a2e600"/></linearGradient></defs>
+  <rect width="256" height="256" rx="56" fill="url(#tile)"/>
+  <g fill="#15131f">
+    <path d="M32 80H112V96H48V176H96V144H64V128H112V192H32Z"/>
+    <path d="M128 80H176V96H144V176H192V144H208V192H128ZM160 128H192V144H160Z"/>
+    <path d="M208 96h16v16h-16zM192 64h16v16h-16z"/><path d="M224 48h16v16h-16zM176 49h11v11h-11z" opacity=".75"/><path d="M208 30h11v11h-11z" opacity=".55"/>
+  </g>
 </svg>

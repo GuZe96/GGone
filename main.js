@@ -3,9 +3,10 @@ const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
 const { Store } = require('./core/store');
-const { readWindows, runUninstaller, runAfter } = require('./core/windows');
+const { readWindows, runUninstaller, runAfter, openBin } = require('./core/windows');
 const { findUsage } = require('./core/deckforge');
 const { scan } = require('./core/scan');
+const { clues, isRemoved, findLeftovers, safe } = require('./core/leftovers');
 const { checkUpdate, downloadUpdate, pendingUpdate, swapScript, dropOld, RELEASES } = require('./core/update');
 const { tr, setLang, pickLang } = require('./renderer/i18n');
 
@@ -67,6 +68,17 @@ app.on('will-quit', (e) => {
   e.preventDefault(); runAfter(swapScript(EXE, update.version, restart)).catch(() => {}).finally(() => app.exit());
 });
 
+// --- What a game leaves behind: noted when its uninstaller starts, looked for when the game is gone ---
+const env = process.env, watched = new Map(); // id → { clues, items }
+function places() {
+  const at = (n) => app.getPath(n), local = env.LOCALAPPDATA, localLow = path.join(path.dirname(local), 'LocalLow'), docs = at('documents'), mine = path.join(docs, 'My Games'), saved = path.join(at('home'), 'Saved Games');
+  const desktops = [at('desktop'), path.join(env.PUBLIC, 'Desktop')], startMenus = [at('appData'), env.ProgramData].map((d) => path.join(d, 'Microsoft', 'Windows', 'Start Menu', 'Programs'));
+  return { localLow, desktops, startMenus, data: [local, localLow, at('appData'), env.ProgramData, mine, saved], documents: [docs, path.join(env.PUBLIC, 'Documents')],
+    keep: [baseDir, at('home'), at('appData'), local, localLow, env.ProgramData, docs, mine, saved, env.PUBLIC, env.SystemRoot, env.ProgramFiles, env['ProgramFiles(x86)'], ...desktops, ...startMenus, ...(store.cfg.folders || [])] };
+}
+const isGone = (id) => isRemoved(watched.get(id).clues, games.has(id));
+const leftover = (id, i) => { const w = watched.get(id), x = w && w.items && w.items[i]; if (!x) throw new Error(tr('This game is no longer in the list: refresh it.')); return x; };
+
 const game = (id) => { const g = games.get(id); if (!g) throw new Error(tr('This game is no longer in the list: refresh it.')); return g; };
 const handlers = {
   init: () => ({ cfg: store.cfg, version: app.getVersion(), update }),
@@ -81,11 +93,30 @@ const handlers = {
   openFolder: async (id) => { const e = await shell.openPath(game(id).dir); if (e) throw new Error(e); },
   // Only official ways out: the store, the uninstaller registered in Windows, or the folder opened for the user. Nothing is deleted here
   uninstall: async (id) => {
-    const { uninstall: u, dir } = game(id);
+    const { uninstall: u, dir } = game(id); watched.set(id, { clues: clues(game(id), places()) });
     if (u.kind === 'folder') { const e = await shell.openPath(dir); if (e) throw new Error(e); }
     else if (u.kind === 'command') { try { await runUninstaller(u.command); } catch (e) { throw new Error(tr('The uninstaller did not start: {0}', e.message)); } }
     else await shell.openExternal(u.url);
   },
+  gone: async () => { const ids = []; for (const id of watched.keys()) if (await isGone(id)) ids.push(id); return ids; },
+  leftovers: async (id) => {
+    const w = watched.get(id); w.items = await findLeftovers(w.clues, [...games.values()], places(), (f) => shell.readShortcutLink(f).target);
+    return w.items.map(({ path: file, bytes, kind, saves, on }) => ({ file, bytes, kind, saves, on }));
+  },
+  showLeftover: (id, i) => shell.showItemInFolder(leftover(id, i).path),
+  // The only place that removes something: what the user ticked, to the Recycle Bin. If Windows cannot recycle it, it stays where it is
+  clean: async (id, picks) => {
+    const failed = []; let bytes = 0; if (!await isGone(id)) throw new Error(tr('The game is installed again: nothing was touched.'));
+    for (const x of picks.map((i) => leftover(id, i))) {
+      try {
+        if (!safe(x.path, [...games.values()].filter((g) => g.dir.toLowerCase() !== watched.get(id).clues.dir.toLowerCase()), places())) throw new Error(x.path);
+        for (const f of [x.path, ...x.also]) if (fs.existsSync(f)) await shell.trashItem(f);
+        bytes += x.bytes;
+      } catch { failed.push(x.path); }
+    }
+    return { bytes, failed };
+  },
+  openBin,
 };
 for (const [name, fn] of Object.entries(handlers)) ipcMain.handle(name, (_e, ...a) => fn(...a));
 

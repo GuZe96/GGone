@@ -28,6 +28,15 @@ const IT = {
   'The list of Windows apps opens: look for “{0}”, then Uninstall.': 'Si apre l\'elenco delle app di Windows: cerca «{0}», poi Disinstalla.',
   'This game has no uninstaller. Only its folder opens: what to delete is up to you.': 'Questo gioco non ha un disinstallatore. Si apre solo la sua cartella: cosa cancellare lo decidi tu.',
   'The uninstaller did not start: {0}': 'Il disinstallatore non è partito: {0}', 'This game is no longer in the list: refresh it.': 'Questo gioco non è più nell\'elenco: aggiornalo.',
+  // Leftovers
+  'Leftovers': 'File residui', 'removed': 'rimosso', 'Looking for what it left behind…': 'Cerco cosa ha lasciato…', 'It left nothing behind.': 'Non ha lasciato niente.',
+  'It left this behind. Tick what you want to remove; what may hold saves is never ticked for you.': 'Ha lasciato questo. Spunta cosa vuoi togliere: quello che può contenere salvataggi non è mai già spuntato.',
+  'What is left of the game folder': 'Resti della cartella del gioco', 'What is left of the game folder, with saves inside': 'Resti della cartella del gioco, con dentro dei salvataggi',
+  'Workshop mods': 'Mod del Workshop', 'Steam cache of the game': 'Cache di Steam per il gioco', 'Shortcut that opens nothing': 'Collegamento che non apre più niente',
+  'Settings, and maybe saves': 'Impostazioni, e forse salvataggi', 'Folder with the same name: settings, and maybe saves': 'Cartella con lo stesso nome: impostazioni, e forse salvataggi',
+  'Show': 'Mostra', 'Show {0}': 'Mostra {0}', 'Move to the Recycle Bin ({0})': 'Sposta nel Cestino ({0})', 'Open the Recycle Bin': 'Apri il Cestino',
+  'Moved to the Recycle Bin: {0}. The space is free when you empty it.': 'Spostati nel Cestino: {0}. Lo spazio si libera quando lo svuoti.', 'Not moved, still in place: {0}': 'Non spostati, sono ancora al loro posto: {0}',
+  'The game is installed again: nothing was touched.': 'Il gioco è di nuovo installato: non ho toccato niente.',
   // Settings
   'Language': 'Lingua', 'Same as Windows': 'Quella di Windows', 'Folders with games': 'Cartelle con giochi', 'For games without a store. Each subfolder counts as a game.': 'Per i giochi senza negozio. Ogni sottocartella conta come un gioco.',
   'Remove from the list': 'Togli dall\'elenco', 'Add folder…': 'Aggiungi cartella…', 'Folder with games': 'Cartella con giochi', 'DeckForge history': 'Cronologia di DeckForge',

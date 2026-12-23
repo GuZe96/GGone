@@ -19,15 +19,19 @@ If you find it useful, you can buy me a coffee:
 - **Tick the games yourself** and see how much each disk gains.
 - **Keep** a game, and it is never suggested again.
 - **Uninstall** opens the official uninstaller of the store. Before that, it tells you what it knows about your saves.
+- **Leftovers**: when the game is gone, it shows what was left on the disk. You tick what to remove, and it goes to the Recycle Bin.
 - **Updates itself** from this page, after checking the SHA-256 fingerprint. It can be turned off in Settings.
 
 ![The window that warns about saves before uninstalling](docs/en/uninstall.png)
+
+![The leftovers of a removed game, with the ones to remove ticked](docs/en/leftovers.png)
 
 The pictures show invented games.
 
 ## What it never does
 
-- **It never deletes a game or its files.** The store's uninstaller does that, after you start it. The only files it deletes are older copies of its own exe, after an update.
+- **It never deletes a game.** The store's uninstaller does that, after you start it.
+- **It never removes leftovers by itself.** You tick them and press the button, and they go to the Recycle Bin, so you can take them back. If Windows cannot recycle something, it stays where it is. The only files it really deletes are older copies of its own exe, after an update.
 - **It never sends your data anywhere.** No account, no statistics. The only connection is to GitHub, to look for a new version.
 - **It never guesses.** If the hours are not known it says "hours unknown", not "never played". The same goes for saves.
 
@@ -47,6 +51,21 @@ The pictures show invented games.
 - Mods and Workshop files are weighed, but not promised as freed space: Steam may leave them on the disk.
 
 Steam, GOG, Riot and Xbox were checked on real games. Epic, Ubisoft, EA, Rockstar and Battle.net follow the known format of their data but have not been tried on a real installation yet: if something is missing, [open an issue](https://github.com/GuZe96/GGone/issues).
+
+## Leftovers
+
+It looks for them when you uninstall from GGone, once the uninstaller has finished.
+
+| What | Ticked for you |
+| --- | --- |
+| What is left of the game folder | yes, unless it holds saves or most of the game is still there |
+| Workshop mods and Steam cache of the game | yes |
+| Shortcuts to the removed game | yes |
+| Settings and saves: folders written by the game, or with exactly its name | never |
+
+- Folders used by another installed game are not shown. If the same game is also installed from another store, its settings are not shown either.
+- The Windows registry is not touched, and neither is the Steam Cloud folder.
+- The space is free when you empty the Recycle Bin.
 
 ## Install
 
@@ -71,7 +90,7 @@ Needs Node.js on Windows. Start with `npm install`.
 | `npx electron tools/icon.js` | redraws `assets/icon.ico` from the SVG file |
 
 - Interface texts are written in English inside `tr('…')`; the Italian ones are in `renderer/it.js`. A test fails if one is missing.
-- Another test fails if a file other than the updater contains code that deletes files.
+- Another test fails if a file other than the updater contains code that deletes files, or if something reaches the Recycle Bin from more than one place.
 - New version: update `version` in `package.json` and `RELEASE_NOTES.md` (English and Italian), then push a `v` + version tag. GitHub Actions tests, builds and publishes the exe with its SHA-256, and the apps in use update themselves.
 
 Store names belong to their owners. GGone is not affiliated with any of them.

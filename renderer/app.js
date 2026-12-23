@@ -2,7 +2,7 @@
 const STORES = { steam: 'Steam', epic: 'Epic Games', gog: 'GOG', xbox: 'Xbox', riot: 'Riot', ubisoft: 'Ubisoft', ea: 'EA', rockstar: 'Rockstar', battlenet: 'Battle.net', folder: tr('No store') };
 const GB = 2 ** 30;
 const $ = (id) => document.getElementById(id);
-const S = { games: [], disks: [], folders: [], usageFile: null, cfg: null, version: '', update: null, sel: new Set(), keep: new Set(), sort: null, back: false, goal: '', disk: '', note: '', busy: false, opened: new Map() };
+const S = { games: [], disks: [], folders: [], usageFile: null, cfg: null, version: '', update: null, sel: new Set(), keep: new Set(), sort: null, back: false, goal: '', disk: '', note: '', busy: false, opened: new Map(), left: new Map() };
 
 // el('button', { class: 'btn', onclick }, 'text', child): names of games are always text, never HTML
 function el(tag, props = {}, ...children) {
@@ -11,7 +11,7 @@ function el(tag, props = {}, ...children) {
     if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
     else if (v === true) e.setAttribute(k, ''); else if (v !== false && v !== null && v !== undefined) e.setAttribute(k, v);
   }
-  e.append(...children.flat().filter((c) => c !== null && c !== undefined && c !== false && c !== ''));
+  e.append(...children.flat(Infinity).filter((c) => c !== null && c !== undefined && c !== false && c !== ''));
   return e;
 }
 const btn = (text, onclick, cls = '', more = {}) => el('button', { type: 'button', class: `btn ${cls}`, onclick, ...more }, text);
@@ -20,7 +20,7 @@ const guard = (fn) => async (...a) => { try { await fn(...a); } catch (e) { toas
 
 // --- Numbers and dates ---
 const num = (n, digits = 0) => n.toLocaleString(LOCALE, { maximumFractionDigits: digits });
-const size = (b) => (b >= GB / 10 ? `${num(b / GB, b < 10 * GB ? 1 : 0)} GB` : `${num(Math.max(1, b / 2 ** 20))} MB`);
+const size = (b) => (b >= GB / 10 ? `${num(b / GB, b < 10 * GB ? 1 : 0)} GB` : b && b < 2 ** 20 ? '< 1 MB' : `${num(b / 2 ** 20)} MB`);
 const hours = (m) => (m < 60 ? `${num(m)} min` : `${num(m / 60, m < 600 ? 1 : 0)} h`);
 const date = (ms) => new Date(ms).toLocaleDateString(LOCALE);
 function ago(ms) {
@@ -34,7 +34,7 @@ function drawTop() {
   const disk = el('select', { 'aria-label': tr('Disk'), onchange: (e) => { S.disk = e.target.value; } }, el('option', { value: '' }, tr('all disks')), S.disks.map((d) => el('option', { value: d.disk, selected: S.disk === d.disk }, d.disk)));
   $('top').replaceChildren(
     S.update ? drawUpdate(S.update) : '',
-    el('div', { class: 'ask' },
+    el('div', { class: 'ask' }, el('div', { class: 'brand' }, el('img', { src: '../assets/logo.svg', alt: '' }), el('b', {}, 'GGone')),
       el('form', { onsubmit: (e) => { e.preventDefault(); suggest(); } }, el('label', { for: 'goal' }, tr('I need')), goal, el('span', {}, tr('GB on')), disk, el('button', { class: 'btn primary', disabled: !S.games.length }, tr('Suggest what to remove'))),
       el('div', { class: 'row' }, btn(S.busy ? tr('Reading…') : tr('Refresh'), refresh, '', { disabled: S.busy }), btn(tr('Settings'), settings))),
     S.note && el('p', { class: 'note', role: 'status' }, S.note),
@@ -79,13 +79,18 @@ function hoursCell(g) {
   const many = (g.accounts || []).length > 1, list = many ? g.accounts.map((a) => `${a.name}: ${a.minutes === null ? tr('hours unknown') : hours(a.minutes)}`) : [];
   return el('td', {}, hours(g.minutes), g.minutesSince && el('small', {}, tr('DeckForge, since {0}', date(new Date(`${g.minutesSince}T12:00`)))), list.map((t) => el('small', {}, t)));
 }
+// Like the life bar of a game: five blocks if played this month, one after a year. The date next to it says the same
+function life(g) {
+  const d = daysAgo(g, Date.now()), n = d <= RECENT ? 5 : d <= 90 ? 4 : d <= 180 ? 3 : d <= 365 ? 2 : 1;
+  return el('span', { class: `life l${n}`, 'aria-hidden': 'true' }, [1, 2, 3, 4, 5].map((i) => el('i', { class: i <= n ? 'on' : '' })));
+}
 function lastCell(g) {
   if (!g.last) return el('td', { class: 'unknown' }, tr('date unknown'));
   const from = { windows: tr('Last start seen by Windows. You may have played later, from the launcher.'), deckforge: tr('Seen by DeckForge.') }[g.lastFrom];
-  return el('td', { title: from }, ago(g.last), el('small', {}, date(g.last), g.lastFrom === 'windows' && ` · ${tr('at least')}`));
+  return el('td', { title: from }, el('span', { class: 'when' }, life(g), ago(g.last)), el('small', {}, date(g.last), g.lastFrom === 'windows' && ` · ${tr('at least')}`));
 }
-function drawRow(g) {
-  const kept = S.keep.has(g.id), rest = g.size - g.freed;
+function drawRow(g, _i, all) {
+  const biggest = Math.max(...all.map((x) => x.size)), kept = S.keep.has(g.id), rest = g.size - g.freed;
   const box = el('input', { type: 'checkbox', 'aria-label': tr('Select {0}', g.name), disabled: kept, onchange: (e) => { S.sel[e.target.checked ? 'add' : 'delete'](g.id); S.note = ''; draw(); } });
   box.checked = S.sel.has(g.id);
   const letter = () => el('span', { class: 'pic letter', 'aria-hidden': 'true' }, g.name.slice(0, 1).toUpperCase());
@@ -94,7 +99,7 @@ function drawRow(g) {
     el('td', { class: 'check' }, box),
     el('td', {}, el('div', { class: 'game' }, pic, el('div', {}, el('b', { title: g.dir }, g.name), el('small', {}, STORES[g.store])))),
     el('td', {}, g.disk),
-    el('td', {}, g.partial ? tr('at least {0}', size(g.size)) : size(g.size), rest > GB / 10 && el('small', { title: tr('Files that Steam does not list as its own: they may stay on the disk.') }, tr('{0} mods or Workshop', size(rest)))),
+    el('td', {}, el('span', { class: 'weight' }, g.partial ? tr('at least {0}', size(g.size)) : size(g.size)), el('span', { class: 'bar', 'aria-hidden': 'true' }, el('i', { style: `width:${g.size / biggest * 100}%` })), rest > GB / 10 && el('small', { title: tr('Files that Steam does not list as its own: they may stay on the disk.') }, tr('{0} mods or Workshop', size(rest)))),
     hoursCell(g), lastCell(g),
     el('td', {}, el('div', { class: 'do' }, btn(kept ? tr('Kept') : tr('Keep'), () => keep(g.id), kept ? 'sm on' : 'sm', { 'aria-pressed': String(kept), title: tr('Never suggest this game') }),
       btn(g.how === 'folder' ? tr('Open folder…') : tr('Uninstall…'), () => confirmUninstall([g.id]), 'sm'))));
@@ -149,21 +154,76 @@ let dialogIds = null, dialogGames = new Map();
 function confirmUninstall(ids) { dialogIds = ids; dialogGames = new Map(S.games.filter((g) => ids.includes(g.id)).map((g) => [g.id, g])); drawDialog(); if (!$('dlg').open) $('dlg').showModal(); }
 function drawDialog() {
   if (!dialogIds) return;
-  $('dlg').replaceChildren(el('h2', {}, dialogIds.length === 1 ? tr('Uninstall') : tr('Uninstall one at a time')),
+  const top = $('dlg').querySelector('.items')?.scrollTop || 0;
+  $('dlg').replaceChildren(el('h2', {}, dialogIds.every((id) => S.left.has(id)) ? tr('Leftovers') : dialogIds.length === 1 ? tr('Uninstall') : tr('Uninstall one at a time')),
     el('div', { class: 'items' }, dialogIds.map((id) => {
-      const g = dialogGames.get(id), gone = !S.games.some((x) => x.id === id), [text, level] = SAVES[g.saves];
+      const g = dialogGames.get(id), gone = S.left.has(id) || !S.games.some((x) => x.id === id), [text, level] = SAVES[g.saves];
+      if (S.left.has(id)) return drawLeftovers(id, g);
       return el('div', { class: 'item' }, el('div', {}, el('b', {}, g.name), ' ', el('span', { class: 'hint' }, `${size(g.freed)} · ${g.disk}`), !gone && [el('p', { class: level }, text), el('p', { class: 'hint' }, HOW[g.how](g))]),
         gone ? el('span', { class: 'done' }, tr('Removed')) : btn(g.how === 'folder' ? tr('Open folder') : S.opened.has(id) ? tr('Open again') : tr('Uninstall'), guard(() => openUninstaller(id)), S.opened.has(id) ? '' : 'primary'));
     })),
     el('div', { class: 'row end' }, btn(tr('Close'), () => $('dlg').close(), '', { autofocus: true })));
+  $('dlg').querySelector('.items').scrollTop = top;
 }
-async function openUninstaller(id) { S.opened.set(id, Date.now()); drawDialog(); try { await api.uninstall(id); } catch (e) { S.opened.delete(id); drawDialog(); throw e; } }
-$('dlg').addEventListener('close', () => { dialogIds = null; });
+async function openUninstaller(id) { S.left.delete(id); S.opened.set(id, { at: Date.now(), g: dialogGames.get(id) }); drawDialog(); try { await api.uninstall(id); } catch (e) { S.opened.delete(id); drawDialog(); throw e; } }
+$('dlg').addEventListener('close', () => { dialogIds = null; showLeft(); });
 // back from the uninstaller: read again, so the games really removed disappear
 window.addEventListener('focus', () => {
-  for (const [id, t] of S.opened) if (Date.now() - t > 15 * 60000 || !S.games.some((g) => g.id === id)) S.opened.delete(id);
   if (S.opened.size) refresh();
 });
+
+// --- After: what the game left on the disk. Nothing is removed until the user presses the button ---
+const LEFT = {
+  game: tr('What is left of the game folder'), mods: tr('Workshop mods'), cache: tr('Steam cache of the game'), link: tr('Shortcut that opens nothing'),
+  data: tr('Settings, and maybe saves'), name: tr('Folder with the same name: settings, and maybe saves'),
+};
+function drawLeftovers(id, g) {
+  const l = S.left.get(id), items = l.items || [], sum = [...l.picks].reduce((t, i) => t + items[i].bytes, 0);
+  const redraw = () => { const a = document.activeElement.dataset?.pick; drawDialog(); if (a) $('dlg').querySelector(`[data-pick="${CSS.escape(a)}"]`)?.focus(); };
+  const line = (x, i) => {
+    const box = el('input', { type: 'checkbox', id: `left-${id}-${i}`, 'data-pick': `${id}-${i}`, disabled: l.busy, onchange: () => { l.picks[box.checked ? 'add' : 'delete'](i); redraw(); } }); box.checked = l.picks.has(i);
+    return el('div', { class: 'left' }, box, el('label', { for: `left-${id}-${i}` }, el('span', { class: x.saves ? 'warn' : '' }, x.kind === 'game' && x.saves ? tr('What is left of the game folder, with saves inside') : LEFT[x.kind]), el('small', {}, x.file)),
+      el('span', { class: 'hint' }, size(x.bytes)), btn(tr('Show'), guard(() => api.showLeftover(id, i)), 'sm', { 'aria-label': tr('Show {0}', x.file) }));
+  };
+  return el('div', { class: 'item gone' }, el('div', {},
+    el('div', { class: 'gg' }, el('b', { class: 'tag' }, 'GG!'), el('b', {}, g.name), el('span', { class: 'hint' }, tr('removed'))),
+    !l.items ? el('p', { class: 'hint', role: 'status' }, tr('Looking for what it left behind…'))
+      : l.done ? el('p', { class: 'hint', role: 'status' }, l.done)
+        : !items.length ? el('p', { class: 'ok', role: 'status' }, tr('It left nothing behind.'))
+          : [el('p', { class: 'hint' }, tr('It left this behind. Tick what you want to remove; what may hold saves is never ticked for you.')), items.map(line),
+            btn(tr('Move to the Recycle Bin ({0})', size(sum)), guard(() => clean(id)), 'primary', { disabled: !l.picks.size || l.busy })],
+    l.done && btn(tr('Open the Recycle Bin'), guard(() => api.openBin()), 'sm')));
+}
+async function clean(id) {
+  const l = S.left.get(id); l.busy = true; drawDialog();
+  try {
+    const { bytes, failed } = await api.clean(id, [...l.picks]);
+    l.done = [bytes || !failed.length ? tr('Moved to the Recycle Bin: {0}. The space is free when you empty it.', size(bytes)) : '', failed.length ? tr('Not moved, still in place: {0}', failed.join(', ')) : ''].filter(Boolean).join(' ');
+  } finally { l.busy = false; drawDialog(); }
+  await refresh();
+}
+// The dialog may be closed, or show something else, when the uninstaller ends
+function showLeft() {
+  const ids = [...S.left].filter(([, l]) => !l.seen).map(([id]) => id);
+  if (dialogIds) { for (const id of ids) if (dialogIds.includes(id)) S.left.get(id).seen = true; drawDialog(); return; }
+  if (!ids.length || $('dlg').open) return;
+  for (const id of ids) S.left.get(id).seen = true;
+  dialogIds = ids; dialogGames = new Map(ids.map((id) => [id, S.left.get(id).g])); drawDialog(); $('dlg').showModal();
+}
+let watching = false;
+setInterval(guard(async () => {
+  if (!S.opened.size || watching) return; watching = true;
+  try {
+    for (const id of await api.gone()) {
+      const o = S.opened.get(id); if (!o) continue;
+      const l = { g: o.g, items: null, picks: new Set() }; S.opened.delete(id); S.left.set(id, l); S.sel.delete(id); showLeft();
+      try { l.items = await api.leftovers(id); } catch (e) { l.items = []; throw e; } finally { (l.items || []).forEach((x, i) => { if (x.on) l.picks.add(i); }); drawDialog(); }
+      while (S.busy) await new Promise((r) => setTimeout(r, 200));
+      await refresh();
+    }
+    for (const [id, o] of S.opened) if (Date.now() - o.at > 3600000) S.opened.delete(id); // cancelled
+  } finally { watching = false; }
+}), 2000);
 
 // --- Settings ---
 function settings() {
@@ -188,7 +248,7 @@ function settings() {
 async function refresh() {
   if (S.busy) return;
   S.busy = true; draw();
-  if (!S.games.length) $('list').replaceChildren(el('div', { class: 'empty' }, el('p', { id: 'step' }, tr('Looking for the installed games…')), el('progress', { id: 'progress' })));
+  if (!S.games.length) $('list').replaceChildren(el('div', { class: 'empty' }, el('img', { class: 'big', src: '../assets/logo.svg', alt: '' }), el('p', { id: 'step' }, tr('Looking for the installed games…')), el('progress', { id: 'progress' })));
   let failed = null;
   try {
     Object.assign(S, await api.scan());

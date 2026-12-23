@@ -19,15 +19,19 @@ Se ti è utile, puoi offrirmi un caffè:
 - **Spunta tu i giochi** e vedi quanto guadagna ogni disco.
 - **Tieni** un gioco e non viene più proposto.
 - **Disinstalla** apre il disinstallatore ufficiale del negozio. Prima ti dice quello che sa sui salvataggi.
+- **File residui**: quando il gioco non c'è più, mostra cosa è rimasto sul disco. Spunti cosa togliere, e finisce nel Cestino.
 - **Si aggiorna da solo** da questa pagina, dopo aver controllato l'impronta SHA-256. Puoi disattivarlo nelle Impostazioni.
 
 ![La finestra che avvisa sui salvataggi prima di disinstallare](docs/it/uninstall.png)
+
+![I residui di un gioco rimosso, con spuntati quelli da togliere](docs/it/leftovers.png)
 
 I giochi nelle immagini sono inventati.
 
 ## Cosa non fa mai
 
-- **Non cancella mai un gioco o i suoi file.** Lo fa il disinstallatore del negozio, quando lo avvii tu. Gli unici file che elimina sono le copie vecchie del proprio exe, dopo un aggiornamento.
+- **Non cancella mai un gioco.** Lo fa il disinstallatore del negozio, quando lo avvii tu.
+- **Non toglie mai i residui da solo.** Li spunti tu e premi il pulsante, e vanno nel Cestino: puoi recuperarli. Se Windows non può metterci qualcosa, resta dov'è. Gli unici file che elimina davvero sono le copie vecchie del proprio exe, dopo un aggiornamento.
 - **Non manda i tuoi dati da nessuna parte.** Nessun account, nessuna statistica. L'unico collegamento è a GitHub, per cercare una nuova versione.
 - **Non tira a indovinare.** Se le ore non si conoscono scrive «ore sconosciute», non «mai giocato». Lo stesso vale per i salvataggi.
 
@@ -47,6 +51,21 @@ I giochi nelle immagini sono inventati.
 - Mod e file del Workshop vengono pesati, ma non promessi come spazio liberato: Steam potrebbe lasciarli sul disco.
 
 Steam, GOG, Riot e Xbox sono stati controllati su giochi veri. Epic, Ubisoft, EA, Rockstar e Battle.net seguono il formato conosciuto dei loro dati, ma non sono ancora stati provati su un'installazione vera: se manca qualcosa, [apri una segnalazione](https://github.com/GuZe96/GGone/issues).
+
+## File residui
+
+Li cerca quando disinstalli da GGone, appena il disinstallatore ha finito.
+
+| Cosa | Già spuntato |
+| --- | --- |
+| Resti della cartella del gioco | sì, a meno che contengano salvataggi o ci sia ancora quasi tutto il gioco |
+| Mod del Workshop e cache di Steam per il gioco | sì |
+| Collegamenti al gioco rimosso | sì |
+| Impostazioni e salvataggi: cartelle scritte dal gioco, o con il suo nome esatto | mai |
+
+- Le cartelle usate da un altro gioco installato non compaiono. Se lo stesso gioco è installato anche da un altro negozio, non compaiono nemmeno le sue impostazioni.
+- Il registro di Windows non viene toccato, e nemmeno la cartella di Steam Cloud.
+- Lo spazio si libera quando svuoti il Cestino.
 
 ## Installazione
 
@@ -71,7 +90,7 @@ Serve Node.js su Windows. Si comincia con `npm install`.
 | `npx electron tools/icon.js` | ridisegna `assets/icon.ico` dal file SVG |
 
 - I testi dell'interfaccia sono scritti in inglese dentro `tr('…')`; quelli italiani sono in `renderer/it.js`. Se ne manca uno, un test fallisce.
-- Un altro test fallisce se un file diverso dall'aggiornamento contiene codice che cancella file.
+- Un altro test fallisce se un file diverso dall'aggiornamento contiene codice che cancella file, o se qualcosa arriva al Cestino da più di un punto.
 - Nuova versione: aggiorna `version` in `package.json` e `RELEASE_NOTES.md` (inglese e italiano), poi pubblica un tag `v` + versione. GitHub Actions prova, compila e pubblica l'exe con il suo SHA-256, e le app in uso si aggiornano da sole.
 
 I nomi dei negozi appartengono ai rispettivi proprietari. GGone non è affiliato a nessuno di loro.

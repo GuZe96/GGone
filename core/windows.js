@@ -55,4 +55,6 @@ const runAfter = (script) => new Promise((resolve, reject) => {
   c.once('exit', (code) => (code ? reject(new Error(String(code))) : resolve()));
 });
 
-module.exports = { runAfter, readWindows, runUninstaller, splitCommand, startPath };
+const openBin = () => { spawn('explorer.exe', ['shell:RecycleBinFolder'], { stdio: 'ignore' }).on('error', () => {}); };
+
+module.exports = { openBin, runAfter, readWindows, runUninstaller, splitCommand, startPath };

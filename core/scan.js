@@ -47,6 +47,7 @@ async function scan({ win, folders, usageFile, onProgress = () => {} }) {
     g.freed = g.declared ? Math.min(g.declared, main.bytes) : g.size;
     g.partial = main.partial; g.disk = path.parse(g.dir).root.slice(0, 2).toUpperCase();
     if (main.saves && g.saves === 'unknown') g.saves = 'inside';
+    g.exes = main.exes.map((e) => e.file);
     g.icon = [g.icon, g.exe, main.exes[0] && main.exes[0].file].find((f) => f && fs.existsSync(f)) || null;
     const played = usage && usageOf(usage, g.dir, main.exes.map((e) => e.name));
     if (played) {

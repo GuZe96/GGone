@@ -10,6 +10,7 @@ const { splitCommand, startPath } = require('../core/windows');
 const { scan, lastStart } = require('../core/scan');
 const { Store } = require('../core/store');
 const { propose, score } = require('../renderer/pick');
+const { clues, isRemoved, findLeftovers, safe } = require('../core/leftovers');
 const { newer, checkUpdate, downloadUpdate, pendingUpdate, swapScript, dropOld } = require('../core/update');
 
 const root = path.join(__dirname, '..');
@@ -155,9 +156,46 @@ test('update: waits until the exe is free, then swaps it; a damaged download cha
   assert.strictEqual(fs.readFileSync(exe, 'utf8'), 'NEW'); assert.strictEqual(fs.readFileSync(exe + '.old', 'utf8'), 'OLD'); assert.strictEqual(pendingUpdate(exe, '1.3.0'), null);
   dropOld(exe); assert.deepStrictEqual(fs.readdirSync(d), ['app.exe', 'app.exe.mine.old', 'mine.new']);
 });
-test('rule: only the updater deletes something, and only its own exe', () => {
-  for (const f of ['main.js', 'preload.js', ...['core', 'renderer'].flatMap((d) => fs.readdirSync(path.join(root, d)).map((n) => `${d}/${n}`))].filter((n) => n !== 'core/update.js'))
-    assert.doesNotMatch(fs.readFileSync(path.join(root, f), 'utf8'), /\b(unlink|rm|rmdir|rimraf|trashItem|Remove-Item)(Sync)?\b\s*[('"-]/, f);
+test('rule: only the updater deletes, and only its own exe; what the user ticks goes to the Recycle Bin from one place', () => {
+  const sources = ['main.js', 'preload.js', ...['core', 'renderer'].flatMap((d) => fs.readdirSync(path.join(root, d)).map((n) => `${d}/${n}`))].map((f) => [f, fs.readFileSync(path.join(root, f), 'utf8')]);
+  for (const [f, text] of sources.filter(([n]) => n !== 'core/update.js')) assert.doesNotMatch(text, /\b(unlink|rm|rmdir|rimraf|Remove-Item)(Sync)?\b\s*[('"-]/, f);
+  assert.deepStrictEqual(sources.flatMap(([f, text]) => [...text.matchAll(/trashItem/g)].map(() => f)), ['main.js']);
+});
+// A PC with one game just removed: something is left everywhere, next to things that must not be touched
+function fakeLeftovers(t) {
+  const d = tmp(t), at = (...p) => path.join(d, ...p), apps = at('Steam', 'steamapps'), dir = path.join(apps, 'common', 'Neon Harbor'), KB = Buffer.alloc(1024);
+  const places = { localLow: at('LocalLow'), desktops: [at('Desktop')], startMenus: [at('Start')], data: [at('Local'), at('LocalLow'), at('Roaming'), at('ProgramData'), at('Docs', 'My Games'), at('Saved Games')], documents: [at('Docs')], keep: [at('Docs'), at('Docs', 'My Games'), at('Local')] };
+  put(path.join(dir, 'Neon.exe'), Buffer.alloc(9000)); put(path.join(dir, 'Neon_Data', 'app.info'), 'Blue Fox\nNeon Harbor DX'); put(path.join(dir, 'mods', 'a.pak'), KB);
+  const g = { id: 'steam:77', store: 'steam', name: 'Neon Harbor™', dir, size: 9000 + 1024 + 23, exes: [path.join(dir, 'Neon.exe')] };
+  return { at, apps, dir, places, KB, g, c: clues(g, places), find: (c, others = []) => findLeftovers(c, others, places, (f) => fs.readFileSync(f, 'utf8'), 0) };
+}
+test('leftovers: finds what is of the game, ticks only what is safe', async (t) => {
+  const { at, apps, dir, KB, g, c, find } = fakeLeftovers(t);
+  assert.strictEqual(await isRemoved(c, false), false); // out of the list, but its exe is still there
+  put(path.join(apps, 'appmanifest_77.acf'), ''); fs.rmSync(path.join(dir, 'Neon.exe')); assert.strictEqual(await isRemoved(c, false), false); // Steam is still deleting
+  fs.rmSync(path.join(apps, 'appmanifest_77.acf')); assert.strictEqual(await isRemoved(c, true), true);
+  put(path.join(apps, 'workshop', 'content', '77', 'm'), KB); put(path.join(apps, 'workshop', 'appworkshop_77.acf'), ''); put(path.join(apps, 'shadercache', '77', 's'), KB); put(path.join(apps, 'shadercache', '770', 's'), KB);
+  put(at('Desktop', 'Neon.lnk'), path.join(dir, 'Neon.exe')); put(at('Desktop', 'Neon.url'), 'URL=steam://rungameid/77'); put(at('Desktop', 'Other.url'), 'URL=steam://rungameid/770'); put(at('Desktop', 'Other.lnk'), dir + ' 2\\x.exe');
+  put(at('LocalLow', 'Blue Fox', 'Neon Harbor DX', 'save.dat'), KB); put(at('LocalLow', 'Blue Fox', 'Another', 'x'), KB); put(at('Roaming', 'Blue Fox', 'neon_harbor', 'x'), KB); put(at('Docs', 'My Games', 'Neon Harbor', 'x'), KB);
+  put(at('Local', 'Neon Harbor 2', 'x'), KB); put(at('Local', 'Microsoft', 'Neon Harbor', 'x'), KB); put(at('Docs', 'My drawings', 'Neon Harbor', 'x'), KB); // similar, of Windows, personal
+  put(at('elsewhere', 'x'), KB); fs.symlinkSync(at('elsewhere'), at('Local', 'Neon Harbor'), 'junction');
+  const items = await find(c), show = items.map((x) => [x.kind, path.relative(at(), x.path), x.on]);
+  assert.deepStrictEqual(show, [['game', path.relative(at(), dir), true], ['mods', 'Steam\\steamapps\\workshop\\content\\77', true], ['cache', 'Steam\\steamapps\\shadercache\\77', true],
+    ['link', 'Desktop\\Neon.lnk', true], ['link', 'Desktop\\Neon.url', true], ['data', 'LocalLow\\Blue Fox\\Neon Harbor DX', false], ['name', 'Roaming\\Blue Fox\\neon_harbor', false], ['name', 'Docs\\My Games\\Neon Harbor', false]]);
+  assert.deepStrictEqual(items[1].also, [path.join(apps, 'workshop', 'appworkshop_77.acf')]); assert.ok(items.slice(5).every((x) => x.saves));
+  // the same game is also installed from another store: the settings are shared, they are not proposed
+  assert.ok((await find(c, [{ name: 'Neon Harbor', dir: at('GOG', 'nh') }])).every((x) => !['data', 'name'].includes(x.kind)));
+  assert.ok((await find(c, [{ name: 'Mod', dir: path.join(dir, 'mods') }])).every((x) => x.kind !== 'game')); // another game lives in there
+  put(path.join(dir, 'Saved', 's'), KB); assert.deepStrictEqual((await find(c)).filter((x) => x.kind === 'game').map((x) => [x.on, x.saves]), [[false, true]]);
+  assert.strictEqual((await find({ ...c, size: 100 }))[0].on, false); // most of the game is still there
+  assert.strictEqual(await isRemoved({ ...c, dir: 'Q:\\x', main: 'Q:\\x\\a.exe' }, false), false); // drive not connected
+  assert.strictEqual(await isRemoved({ ...c, main: null }, false), true); assert.strictEqual(await isRemoved({ ...c, main: null }, true), false);
+  assert.deepStrictEqual([...clues({ ...g, name: 'Steam', dir: 'D:\\G\\Rally-3345', exes: ['D:\\G\\Rally-3345\\SkyRally\\Binaries\\Win64\\SkyRally-Win64-Shipping.exe'] }, { localLow: '' }).names], ['rally3345', 'rally', 'skyrally']);
+});
+test('leftovers: never a drive, a folder of the user or one that holds another game', () => {
+  const places = { keep: ['C:\\Users\\a\\Documents', undefined] };
+  assert.deepStrictEqual(['C:\\', 'C:\\Users\\a', 'c:\\users\\A\\documents', 'D:\\Games', 'D:\\Games\\X\\sub', 'D:\\Games\\X'].map((f) => safe(f, [{ dir: 'D:\\Games\\X' }], places)), Array(6).fill(false));
+  assert.ok(safe('C:\\Users\\a\\Documents\\Y', [{ dir: 'D:\\Games\\X' }], places)); assert.ok(safe('D:\\Games\\X2', [{ dir: 'D:\\Games\\X' }], places));
 });
 test('every text has its Italian translation, and none is left over', () => {
   const src = ['main.js', 'core/update.js', 'renderer/app.js'].map((f) => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
