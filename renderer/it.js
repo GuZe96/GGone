@@ -2,7 +2,7 @@
 // Italian texts: English (as written in the code) → Italian. A test checks that none is missing.
 const IT = {
   // Top
-  'I need': 'Mi servono', 'GB on': 'GB su', 'all disks': 'tutti i dischi', 'Suggest what to remove': 'Proponi cosa togliere', 'Refresh': 'Aggiorna', 'Reading…': 'Leggo…', 'Settings': 'Impostazioni',
+  'GB': 'GB', 'MB': 'MB', 'I need': 'Mi servono', 'GB on': 'GB su', 'all disks': 'tutti i dischi', 'Suggest what to remove': 'Proponi cosa togliere', 'Refresh': 'Aggiorna', 'Reading…': 'Leggo…', 'Settings': 'Impostazioni',
   '{0} free of {1}': '{0} liberi su {1}', '{0} after removing': '{0} dopo la rimozione', 'Games: {0}': 'Giochi: {0}', 'Games: {0}. Selected: {1}.': 'Giochi: {0}. Selezionati: {1}.',
   '{0} still missing: what is left was played in the last {1} days or is marked to keep.': 'Mancano ancora {0}: quello che resta è stato usato negli ultimi {1} giorni o è da tenere.',
   '1 game is enough: {0}.': 'Basta 1 gioco: {0}.', '{0} games are enough: {1}.': 'Bastano {0} giochi: {1}.',
@@ -38,7 +38,7 @@ const IT = {
   'Moved to the Recycle Bin: {0}. The space is free when you empty it.': 'Spostati nel Cestino: {0}. Lo spazio si libera quando lo svuoti.', 'Not moved, still in place: {0}': 'Non spostati, sono ancora al loro posto: {0}',
   'The game is installed again: nothing was touched.': 'Il gioco è di nuovo installato: non ho toccato niente.',
   // Settings
-  'Language': 'Lingua', 'Same as Windows': 'Quella di Windows', 'Folders with games': 'Cartelle con giochi', 'For games without a store. Each subfolder counts as a game.': 'Per i giochi senza negozio. Ogni sottocartella conta come un gioco.',
+  'Language': 'Lingua', 'Folders with games': 'Cartelle con giochi', 'For games without a store. Each subfolder counts as a game.': 'Per i giochi senza negozio. Ogni sottocartella conta come un gioco.',
   'Remove from the list': 'Togli dall\'elenco', 'Add folder…': 'Aggiungi cartella…', 'Folder with games': 'Cartella con giochi', 'DeckForge history': 'Cronologia di DeckForge',
   'Adds the hours the stores do not know. It is only read.': 'Aggiunge le ore che i negozi non sanno. Viene solo letta.', 'Not found': 'Non trovata', 'Find it by itself': 'Trovala da solo', 'Choose…': 'Scegli…',
   'New versions': 'Nuove versioni', 'Update by itself': 'Aggiorna da solo', 'Looks on GitHub, downloads and checks the new version, uses it from the next start. Off = connects only when you press the button.': 'Cerca su GitHub, scarica e controlla la nuova versione, la usa dal prossimo avvio. Spento = si collega solo quando premi il pulsante.',

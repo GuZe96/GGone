@@ -4,7 +4,7 @@
 
 Which game should I remove to free up space? GGone compares how much each game weighs with how long ago you played it, and tells you.
 
-[**Download the latest version**](https://github.com/GuZe96/GGone/releases/latest) · Windows, one exe, nothing to install · English and Italian
+[**Download the latest version**](https://github.com/GuZe96/GGone/releases/latest) · Windows, one exe, nothing to install · in English, Italian, French, Spanish, German and Portuguese
 
 ![The list of games with a suggestion for 150 GB](docs/en/main.png)
 
@@ -89,7 +89,7 @@ Needs Node.js on Windows. Start with `npm install`.
 | `npm run dist` | builds `dist/GGone-portable.exe` |
 | `npx electron tools/icon.js` | redraws `assets/icon.ico` from the SVG file |
 
-- Interface texts are written in English inside `tr('…')`; the Italian ones are in `renderer/it.js`. A test fails if one is missing.
+- Interface texts are written in English inside `tr('…')`; the translations are in `renderer/it.js`, `fr.js`, `es.js`, `de.js` and `pt.js`. A test fails if one is missing.
 - Another test fails if a file other than the updater contains code that deletes files, or if something reaches the Recycle Bin from more than one place.
 - New version: update `version` in `package.json` and `RELEASE_NOTES.md` (English and Italian), then push a `v` + version tag. GitHub Actions tests, builds and publishes the exe with its SHA-256, and the apps in use update themselves.
 

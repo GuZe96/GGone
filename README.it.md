@@ -4,7 +4,7 @@
 
 Quale gioco tolgo per liberare spazio? GGone confronta quanto pesa ogni gioco con quanto tempo è passato dall'ultima volta che ci hai giocato, e te lo dice.
 
-[**Scarica l'ultima versione**](https://github.com/GuZe96/GGone/releases/latest) · Windows, un solo exe, niente da installare · italiano e inglese
+[**Scarica l'ultima versione**](https://github.com/GuZe96/GGone/releases/latest) · Windows, un solo exe, niente da installare · in italiano, inglese, francese, spagnolo, tedesco e portoghese
 
 ![L'elenco dei giochi con una proposta per 150 GB](docs/it/main.png)
 
@@ -89,7 +89,7 @@ Serve Node.js su Windows. Si comincia con `npm install`.
 | `npm run dist` | crea `dist/GGone-portable.exe` |
 | `npx electron tools/icon.js` | ridisegna `assets/icon.ico` dal file SVG |
 
-- I testi dell'interfaccia sono scritti in inglese dentro `tr('…')`; quelli italiani sono in `renderer/it.js`. Se ne manca uno, un test fallisce.
+- I testi dell'interfaccia sono scritti in inglese dentro `tr('…')`; le traduzioni sono in `renderer/it.js`, `fr.js`, `es.js`, `de.js` e `pt.js`. Se manca un testo, un test fallisce.
 - Un altro test fallisce se un file diverso dall'aggiornamento contiene codice che cancella file, o se qualcosa arriva al Cestino da più di un punto.
 - Nuova versione: aggiorna `version` in `package.json` e `RELEASE_NOTES.md` (inglese e italiano), poi pubblica un tag `v` + versione. GitHub Actions prova, compila e pubblica l'exe con il suo SHA-256, e le app in uso si aggiornano da sole.
 

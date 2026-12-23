@@ -1,10 +1,11 @@
 // Settings in GGoneData\config.json (atomic writes).
 const fs = require('fs');
 const path = require('path');
+const { LANGS } = require('../renderer/i18n');
 
 const strings = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : null);
-// lang '' = the one of Windows; folders null = the "Games" folder of each drive; deckforge '' = looked for on the desktop; updates = looks for new versions
-const clean = (c) => ({ lang: ['it', 'en'].includes(c.lang) ? c.lang : '', keep: strings(c.keep) || [], folders: strings(c.folders), deckforge: typeof c.deckforge === 'string' ? c.deckforge : '', updates: c.updates !== false });
+// lang '' = not chosen yet: the one of Windows, or English; folders null = the "Games" folder of each drive; deckforge '' = looked for on the desktop; updates = looks for new versions
+const clean = (c) => ({ lang: Object.hasOwn(LANGS, c.lang) ? c.lang : '', keep: strings(c.keep) || [], folders: strings(c.folders), deckforge: typeof c.deckforge === 'string' ? c.deckforge : '', updates: c.updates !== false });
 
 class Store {
   constructor(file) { this.file = file; this.cfg = clean({}); }

@@ -20,7 +20,7 @@ const guard = (fn) => async (...a) => { try { await fn(...a); } catch (e) { toas
 
 // --- Numbers and dates ---
 const num = (n, digits = 0) => n.toLocaleString(LOCALE, { maximumFractionDigits: digits });
-const size = (b) => (b >= GB / 10 ? `${num(b / GB, b < 10 * GB ? 1 : 0)} GB` : b && b < 2 ** 20 ? '< 1 MB' : `${num(b / 2 ** 20)} MB`);
+const size = (b) => (b >= GB / 10 ? `${num(b / GB, b < 10 * GB ? 1 : 0)} ${tr('GB')}` : b && b < 2 ** 20 ? `< 1 ${tr('MB')}` : `${num(b / 2 ** 20)} ${tr('MB')}`);
 const hours = (m) => (m < 60 ? `${num(m)} min` : `${num(m / 60, m < 600 ? 1 : 0)} h`);
 const date = (ms) => new Date(ms).toLocaleDateString(LOCALE);
 function ago(ms) {
@@ -229,7 +229,7 @@ setInterval(guard(async () => {
 // --- Settings ---
 function settings() {
   const save = guard(async (change) => { S.cfg = await api.save(change); await refresh(); settings(); });
-  const lang = el('select', { id: 'lang', onchange: guard((e) => api.lang(e.target.value)) }, el('option', { value: '' }, tr('Same as Windows')), Object.entries(LANGS).map(([k, n]) => el('option', { value: k, selected: S.cfg.lang === k }, n)));
+  const lang = el('select', { id: 'lang', onchange: guard((e) => api.lang(e.target.value)) }, Object.entries(LANGS).map(([k, n]) => el('option', { value: k, selected: document.documentElement.lang === k }, n)));
   const box = el('input', { type: 'checkbox', onchange: guard(async () => { S.cfg = await api.save({ updates: box.checked }); }) }), updates = el('label', { class: 'tick' }, box, tr('Update by itself'));
   const answer = el('p', { class: 'hint answer', role: 'status' }, S.update && updateText(S.update));
   const check = btn(tr('Check for updates'), async () => {

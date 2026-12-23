@@ -1,9 +1,10 @@
-# GGone 1.3.0
+# GGone 1.4.0
 
 *Testo in italiano più in basso.*
 
 ## What changes
-- **Check for updates** button in Settings, next to the version. It also works when the automatic update is off.
+- New languages in the app: **French, Spanish, German and Portuguese (Brazil)**, besides English and Italian. The first time GGone starts in the language of Windows, if it has it, otherwise in English; you can change it in Settings.
+- The space request stays in the middle of the window at every width.
 
 ## Install
 Download `GGone-portable.exe`, put it in a folder of your own and start it. Settings stay in `GGoneData/` next to the exe.
@@ -21,10 +22,11 @@ Get-FileHash .\GGone-portable.exe
 
 ---
 
-# GGone 1.3.0 (italiano)
+# GGone 1.4.0 (italiano)
 
 ## Cosa cambia
-- Pulsante **Controlla aggiornamenti** nelle Impostazioni, accanto alla versione. Funziona anche con l'aggiornamento automatico spento.
+- Nuove lingue nell'app: **francese, spagnolo, tedesco e portoghese (Brasile)**, oltre a inglese e italiano. La prima volta GGone parte nella lingua di Windows, se ce l'ha, altrimenti in inglese; puoi cambiarla nelle Impostazioni.
+- La richiesta di spazio resta al centro della finestra a ogni larghezza.
 
 ## Installazione
 Scarica `GGone-portable.exe`, mettilo in una cartella tua e avvialo. Le impostazioni restano in `GGoneData/` accanto all'exe.

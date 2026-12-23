@@ -9,6 +9,7 @@ const { readUsage, usageOf, findUsage } = require('../core/deckforge');
 const { splitCommand, startPath } = require('../core/windows');
 const { scan, lastStart } = require('../core/scan');
 const { Store } = require('../core/store');
+const { LANGS, pickLang } = require('../renderer/i18n');
 const { propose, score } = require('../renderer/pick');
 const { clues, isRemoved, findLeftovers, safe } = require('../core/leftovers');
 const { newer, checkUpdate, downloadUpdate, pendingUpdate, swapScript, dropOld } = require('../core/update');
@@ -197,8 +198,12 @@ test('leftovers: never a drive, a folder of the user or one that holds another g
   assert.deepStrictEqual(['C:\\', 'C:\\Users\\a', 'c:\\users\\A\\documents', 'D:\\Games', 'D:\\Games\\X\\sub', 'D:\\Games\\X'].map((f) => safe(f, [{ dir: 'D:\\Games\\X' }], places)), Array(6).fill(false));
   assert.ok(safe('C:\\Users\\a\\Documents\\Y', [{ dir: 'D:\\Games\\X' }], places)); assert.ok(safe('D:\\Games\\X2', [{ dir: 'D:\\Games\\X' }], places));
 });
-test('every text has its Italian translation, and none is left over', () => {
-  const src = ['main.js', 'core/update.js', 'renderer/app.js'].map((f) => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
-  const used = new Set([...src.matchAll(/\btr\('((?:\\.|[^'\\])*)'/g)].map((m) => m[1].replace(/\\(.)/g, '$1'))), IT = require('../renderer/it');
-  assert.deepStrictEqual([...used].filter((k) => !Object.hasOwn(IT, k)), []); assert.deepStrictEqual(Object.keys(IT).filter((k) => !used.has(k)), []);
+test('every text is translated in every language with the same {0}, and none is left over', () => {
+  const src = ['main.js', 'core/update.js', 'renderer/app.js'].map((f) => fs.readFileSync(path.join(root, f), 'utf8')).join('\n'), holes = (s) => s.match(/\{\d\}/g)?.sort();
+  const used = [...new Set([...src.matchAll(/\btr\('((?:\\.|[^'\\])*)'/g)].map((m) => m[1].replace(/\\(.)/g, '$1')))].sort(), page = fs.readFileSync(path.join(root, 'renderer/index.html'), 'utf8');
+  for (const l of Object.keys(LANGS).filter((x) => x !== 'en')) {
+    const texts = require(`../renderer/${l}`); assert.deepStrictEqual(Object.keys(texts).sort(), used, l); assert.ok(page.includes(`src="${l}.js"`), l);
+    for (const [k, v] of Object.entries(texts)) { assert.ok(v.trim(), `${l}: ${k}`); assert.deepStrictEqual(holes(v), holes(k), `${l}: ${k}`); }
+  }
+  assert.deepStrictEqual(['fr-CA', 'pt-PT', 'de', 'IT-it', 'ja-JP', ''].map(pickLang), ['fr', 'pt', 'de', 'it', 'en', 'en']);
 });
