@@ -1,0 +1,116 @@
+const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
+const path = require('path');
+const fs = require('fs');
+const { pathToFileURL } = require('url');
+const { Store } = require('./core/store');
+const { readWindows, runUninstaller, runAfter } = require('./core/windows');
+const { findUsage } = require('./core/deckforge');
+const { scan } = require('./core/scan');
+const { checkUpdate, downloadUpdate, pendingUpdate, swapScript, dropOld, RELEASES } = require('./core/update');
+const { tr, setLang, pickLang } = require('./renderer/i18n');
+
+// Portable: all data next to the exe (or to the project in development)
+const baseDir = process.env.PORTABLE_EXECUTABLE_DIR || (app.isPackaged ? path.dirname(process.execPath) : __dirname);
+const DATA = path.join(baseDir, 'DisinstalloData');
+fs.mkdirSync(DATA, { recursive: true });
+app.setPath('userData', path.join(DATA, 'electron'));
+
+const store = new Store(path.join(DATA, 'config.json'));
+let win = null, games = new Map(), scanning = null;
+const emit = (ch, data) => { if (win && !win.isDestroyed()) win.webContents.send(ch, data); };
+
+function loadPage() {
+  const lang = pickLang(store.cfg.lang || app.getLocale()); setLang(lang);
+  return win.loadFile(path.join(__dirname, 'renderer', 'index.html'), { query: { lang } });
+}
+
+// Cover or icon → address the page can show
+async function picture(g) {
+  if (g.cover) return pathToFileURL(g.cover).href;
+  if (!g.icon) return '';
+  if (/\.(ico|png|jpe?g)$/i.test(g.icon)) return pathToFileURL(g.icon).href;
+  try { return (await app.getFileIcon(g.icon, { size: 'large' })).toDataURL(); } catch { return ''; }
+}
+
+async function runScan() {
+  const w = await readWindows();
+  const folders = store.cfg.folders || w.drives.map((d) => path.join(d, 'Games')).filter((d) => fs.existsSync(d));
+  const usageFile = store.cfg.deckforge || findUsage(app.getPath('desktop'));
+  const found = await scan({ win: w, folders, usageFile, onProgress: (done, total, name) => emit('progress', { done, total, name }) });
+  games = new Map(found.map((g) => [g.id, g]));
+  const disks = [...new Set(found.map((g) => g.disk))].sort().flatMap((disk) => {
+    try { const s = fs.statfsSync(disk + '\\'); return [{ disk, total: s.blocks * s.bsize, free: s.bavail * s.bsize }]; } catch { return []; }
+  });
+  // the page never gets the commands: it asks for a game by its id
+  const list = await Promise.all(found.map(async (g) => ({
+    id: g.id, store: g.store, name: g.name, dir: g.dir, disk: g.disk, size: g.size, freed: g.freed, partial: g.partial, minutes: g.minutes, minutesSince: g.minutesSince,
+    accounts: g.accounts, last: g.last, lastFrom: g.lastFrom, saves: g.saves, how: g.uninstall.kind, picture: await picture(g), cover: !!g.cover,
+  })));
+  return { games: list, disks, folders, usageFile };
+}
+
+// --- New versions: the portable exe updates itself, a development copy only tells ---
+const EXE = process.env.PORTABLE_EXECUTABLE_FILE;
+let update = null, updating = false, restart = false; // { version, ready, error }
+async function lookForUpdate() {
+  if (!store.cfg.updates || updating || (update && update.ready)) return;
+  updating = true;
+  try {
+    const u = await checkUpdate(app.getVersion()); if (!u || (update && update.version === u.version)) return;
+    let ready = false, error;
+    if (EXE && u.url) try { await downloadUpdate(u, EXE); ready = true; } catch (e) { error = e.message; }
+    update = { version: u.version, ready, error }; emit('update', update);
+  } finally { updating = false; }
+}
+app.on('will-quit', (e) => {
+  if (!update || !update.ready || !(restart || store.cfg.updates)) return;
+  e.preventDefault(); runAfter(swapScript(EXE, update.version, restart)).catch(() => {}).finally(() => app.exit());
+});
+
+const game = (id) => { const g = games.get(id); if (!g) throw new Error(tr('This game is no longer in the list: refresh it.')); return g; };
+const handlers = {
+  init: () => ({ cfg: store.cfg, version: app.getVersion(), update }),
+  scan: () => (scanning = scanning || runScan().finally(() => { scanning = null; })),
+  save: (change) => { const cfg = store.save(change); if (change.updates) lookForUpdate(); return cfg; },
+  restart: () => { restart = true; app.quit(); },
+  openRelease: () => shell.openExternal(RELEASES),
+  kofi: () => shell.openExternal('https://ko-fi.com/guze96'),
+  lang: (lang) => { store.save({ lang }); loadPage(); },
+  pickFolder: async () => { const r = await dialog.showOpenDialog(win, { title: tr('Folder with games'), properties: ['openDirectory'] }); return r.filePaths[0] || null; },
+  pickUsage: async () => { const r = await dialog.showOpenDialog(win, { title: tr('DeckForge history'), filters: [{ name: 'usage.json', extensions: ['json'] }], properties: ['openFile'] }); return r.filePaths[0] || null; },
+  openFolder: async (id) => { const e = await shell.openPath(game(id).dir); if (e) throw new Error(e); },
+  // Only official ways out: the store, the uninstaller registered in Windows, or the folder opened for the user. Nothing is deleted here
+  uninstall: async (id) => {
+    const { uninstall: u, dir } = game(id);
+    if (u.kind === 'folder') { const e = await shell.openPath(dir); if (e) throw new Error(e); }
+    else if (u.kind === 'command') { try { await runUninstaller(u.command); } catch (e) { throw new Error(tr('The uninstaller did not start: {0}', e.message)); } }
+    else await shell.openExternal(u.url);
+  },
+};
+for (const [name, fn] of Object.entries(handlers)) ipcMain.handle(name, (_e, ...a) => fn(...a));
+
+function createWindow() {
+  win = new BrowserWindow({ width: 1180, height: 800, minWidth: 860, minHeight: 520, title: 'Disinstallo', icon: path.join(__dirname, 'assets', 'icon.ico'), show: false, autoHideMenuBar: true,
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true } });
+  win.removeMenu();
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.webContents.on('will-navigate', (e) => e.preventDefault());
+  win.once('ready-to-show', () => win.show());
+  win.on('closed', () => { win = null; });
+  loadPage();
+}
+
+if (!app.requestSingleInstanceLock()) app.quit();
+else {
+  app.on('second-instance', () => { if (!win) return; if (win.isMinimized()) win.restore(); win.focus(); });
+  app.on('window-all-closed', () => app.quit());
+  app.whenReady().then(() => {
+    store.load();
+    // An update left waiting (Windows shut down without quitting the app) is put in place now. --updated = just tried, do not loop
+    const waiting = EXE && store.cfg.updates && pendingUpdate(EXE, app.getVersion());
+    if (waiting) { update = { version: waiting, ready: true }; if (!process.argv.includes('--updated')) { restart = true; return app.quit(); } }
+    createWindow();
+    if (EXE) setTimeout(() => dropOld(EXE), 15000);
+    setTimeout(lookForUpdate, 5000); setInterval(lookForUpdate, 3 * 3600 * 1000);
+  }).catch((e) => { dialog.showErrorBox('Disinstallo', e.message); app.exit(1); });
+}
