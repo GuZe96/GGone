@@ -13,7 +13,7 @@ const { propose, score } = require('../renderer/pick');
 const { newer, checkUpdate, downloadUpdate, pendingUpdate, swapScript, dropOld } = require('../core/update');
 
 const root = path.join(__dirname, '..');
-const tmp = (t) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'dis-')); t.after(() => fs.rmSync(d, { recursive: true, force: true })); return d; };
+const tmp = (t) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'gg-')); t.after(() => fs.rmSync(d, { recursive: true, force: true })); return d; };
 const put = (file, data) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, data); };
 const NOW = new Date(2026, 11, 23, 12).getTime(), GB = 2 ** 30, ago = (d) => NOW - d * 86400000;
 const noWin = { gog: [], uninstall: [], ubisoft: [], drives: [], starts: [] };
@@ -134,7 +134,7 @@ test('settings: saved, checked, damaged file set aside', (t) => {
 test('new version: comparison, silence if GitHub does not answer, exe only with its fingerprint', async () => {
   assert.deepStrictEqual([['1.10.0', '1.9.9'], ['v2.0', '1.9'], ['1.0.0', '1.0.0'], ['1.0.0', '1.1.0'], ['foo', '1.0.0']].map(([a, b]) => newer(a, b)), [true, true, false, false, false]);
   const reply = (ok, tag, assets) => async () => ({ ok, json: async () => ({ tag_name: tag, assets }) }), sha256 = 'a'.repeat(64);
-  const exe = (digest) => [{ name: 'Disinstallo-portable.exe.sha256', digest: 'sha256:' + 'b'.repeat(64) }, { name: 'Disinstallo-portable.exe', browser_download_url: 'https://x/y.exe', digest }];
+  const exe = (digest) => [{ name: 'GGone-portable.exe.sha256', digest: 'sha256:' + 'b'.repeat(64) }, { name: 'GGone-portable.exe', browser_download_url: 'https://x/y.exe', digest }];
   assert.deepStrictEqual(await checkUpdate('1.0.0', reply(true, 'v1.2.0', exe('sha256:' + sha256))), { version: '1.2.0', url: 'https://x/y.exe', sha256 });
   assert.deepStrictEqual(await checkUpdate('1.0.0', reply(true, 'v1.2.0', exe(null))), { version: '1.2.0' });
   assert.strictEqual(await checkUpdate('1.2.0', reply(true, 'v1.2.0')), null); assert.strictEqual(await checkUpdate('1.0.0', reply(false)), null);
@@ -149,7 +149,7 @@ test('update: waits until the exe is free, then swaps it; a damaged download cha
   await downloadUpdate(u, exe, async (_u, f) => fs.writeFileSync(f, 'NEW')); fs.writeFileSync(exe + '.1.1.0.new', 'OLDER');
   assert.strictEqual(pendingUpdate(exe, '1.2.0'), '1.3.0'); assert.ok(!fs.existsSync(exe + '.1.1.0.new'));
   // locked like the launcher of the portable exe does: others can only read it
-  const lock = spawn('powershell.exe', ['-NoProfile', '-Command', "$f = [IO.File]::Open($env:DIS_F, 'Open', 'Read', 'Read'); 'locked'; Start-Sleep 2; $f.Close()"], { env: { ...process.env, DIS_F: exe }, windowsHide: true });
+  const lock = spawn('powershell.exe', ['-NoProfile', '-Command', "$f = [IO.File]::Open($env:GG_F, 'Open', 'Read', 'Read'); 'locked'; Start-Sleep 2; $f.Close()"], { env: { ...process.env, GG_F: exe }, windowsHide: true });
   await new Promise((r) => lock.stdout.once('data', r)); assert.throws(() => fs.renameSync(exe, exe + '.x'));
   execFileSync('powershell.exe', ['-NoProfile', '-EncodedCommand', Buffer.from(swapScript(exe, '1.3.0'), 'utf16le').toString('base64')], { windowsHide: true });
   assert.strictEqual(fs.readFileSync(exe, 'utf8'), 'NEW'); assert.strictEqual(fs.readFileSync(exe + '.old', 'utf8'), 'OLD'); assert.strictEqual(pendingUpdate(exe, '1.3.0'), null);

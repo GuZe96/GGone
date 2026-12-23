@@ -1,10 +1,10 @@
-# <img src="assets/logo.svg" width="40" align="top" alt=""> Disinstallo
+# <img src="assets/logo.svg" width="40" align="top" alt=""> GGone
 
 **English** · [Italiano](README.it.md)
 
-Which game should I remove to free up space? Disinstallo compares how much each game weighs with how long ago you played it, and tells you.
+Which game should I remove to free up space? GGone compares how much each game weighs with how long ago you played it, and tells you.
 
-[**Download the latest version**](https://github.com/GuZe96/Disinstallo/releases/latest) · Windows, one exe, nothing to install · English and Italian
+[**Download the latest version**](https://github.com/GuZe96/GGone/releases/latest) · Windows, one exe, nothing to install · English and Italian
 
 ![The list of games with a suggestion for 150 GB](docs/en/main.png)
 
@@ -46,17 +46,17 @@ The pictures show invented games.
 - Outside Steam, the last time can come from the last start Windows remembers. It is marked "at least", because you may have played later from the launcher.
 - Mods and Workshop files are weighed, but not promised as freed space: Steam may leave them on the disk.
 
-Steam, GOG, Riot and Xbox were checked on real games. Epic, Ubisoft, EA, Rockstar and Battle.net follow the known format of their data but have not been tried on a real installation yet: if something is missing, [open an issue](https://github.com/GuZe96/Disinstallo/issues).
+Steam, GOG, Riot and Xbox were checked on real games. Epic, Ubisoft, EA, Rockstar and Battle.net follow the known format of their data but have not been tried on a real installation yet: if something is missing, [open an issue](https://github.com/GuZe96/GGone/issues).
 
 ## Install
 
-1. Download `Disinstallo-portable.exe` from the [latest release](https://github.com/GuZe96/Disinstallo/releases/latest) and put it in a folder of your own.
-2. Start it. Settings are saved in `DisinstalloData/`, next to the exe.
+1. Download `GGone-portable.exe` from the [latest release](https://github.com/GuZe96/GGone/releases/latest) and put it in a folder of your own.
+2. Start it. Settings are saved in `GGoneData/`, next to the exe.
 
-The exe is not signed, so Windows SmartScreen may show a warning. To check the file, compare its fingerprint with the one in `Disinstallo-portable.exe.sha256`:
+The exe is not signed, so Windows SmartScreen may show a warning. To check the file, compare its fingerprint with the one in `GGone-portable.exe.sha256`:
 
 ```powershell
-Get-FileHash .\Disinstallo-portable.exe
+Get-FileHash .\GGone-portable.exe
 ```
 
 ## Development
@@ -67,14 +67,14 @@ Needs Node.js on Windows. Start with `npm install`.
 | --- | --- |
 | `npm start` | starts the app |
 | `npm test` | runs the tests |
-| `npm run dist` | builds `dist/Disinstallo-portable.exe` |
+| `npm run dist` | builds `dist/GGone-portable.exe` |
 | `npx electron tools/icon.js` | redraws `assets/icon.ico` from the SVG file |
 
 - Interface texts are written in English inside `tr('…')`; the Italian ones are in `renderer/it.js`. A test fails if one is missing.
 - Another test fails if a file other than the updater contains code that deletes files.
 - New version: update `version` in `package.json` and `RELEASE_NOTES.md` (English and Italian), then push a `v` + version tag. GitHub Actions tests, builds and publishes the exe with its SHA-256, and the apps in use update themselves.
 
-Store names belong to their owners. Disinstallo is not affiliated with any of them.
+Store names belong to their owners. GGone is not affiliated with any of them.
 
 ## License
 

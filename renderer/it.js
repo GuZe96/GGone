@@ -33,7 +33,7 @@ const IT = {
   'Remove from the list': 'Togli dall\'elenco', 'Add folder…': 'Aggiungi cartella…', 'Folder with games': 'Cartella con giochi', 'DeckForge history': 'Cronologia di DeckForge',
   'Adds the hours the stores do not know. It is only read.': 'Aggiunge le ore che i negozi non sanno. Viene solo letta.', 'Not found': 'Non trovata', 'Find it by itself': 'Trovala da solo', 'Choose…': 'Scegli…',
   'New versions': 'Nuove versioni', 'Update by itself': 'Aggiorna da solo', 'Looks on GitHub, downloads and checks the new version, uses it from the next start. Off = never connects.': 'Cerca su GitHub, scarica e controlla la nuova versione, la usa dal prossimo avvio. Spento = non si collega mai.',
-  'Version {0} is ready: it starts the next time you open Disinstallo.': 'La versione {0} è pronta: parte al prossimo avvio di Disinstallo.', 'Version {0} is available, but it could not be installed: {1}': 'C\'è la versione {0}, ma non riesco a installarla: {1}',
+  'Version {0} is ready: it starts the next time you open GGone.': 'La versione {0} è pronta: parte al prossimo avvio di GGone.', 'Version {0} is available, but it could not be installed: {1}': 'C\'è la versione {0}, ma non riesco a installarla: {1}',
   'Version {0} is available.': 'C\'è la versione {0}.', 'Restart now': 'Riavvia ora', 'Open the page': 'Apri la pagina', 'the downloaded file is damaged': 'il file scaricato è danneggiato', 'Buy me a coffee': 'Offrimi un caffè',
   // Reading
   'Looking for the installed games…': 'Cerco i giochi installati…', 'Measuring {0} of {1}: {2}': 'Peso {0} di {1}: {2}', 'The games could not be read: {0}': 'Non riesco a leggere i giochi: {0}', 'Try again': 'Riprova',

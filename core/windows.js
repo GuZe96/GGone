@@ -42,15 +42,15 @@ async function runUninstaller(command) {
   const c = splitCommand(command);
   if (!c || !fs.existsSync(c.exe)) throw new Error(c ? c.exe : command);
   try {
-    await powershell(`$ErrorActionPreference = 'Stop'; if ($env:DIS_ARGS) { Start-Process -FilePath $env:DIS_EXE -ArgumentList $env:DIS_ARGS } else { Start-Process -FilePath $env:DIS_EXE }`, { DIS_EXE: c.exe, DIS_ARGS: c.args });
+    await powershell(`$ErrorActionPreference = 'Stop'; if ($env:GG_ARGS) { Start-Process -FilePath $env:GG_EXE -ArgumentList $env:GG_ARGS } else { Start-Process -FilePath $env:GG_EXE }`, { GG_EXE: c.exe, GG_ARGS: c.args });
   } catch { throw new Error(c.exe); }
 }
 
 // PowerShell that goes on after the app is closed. It must go through "start": a detached spawn does not start it.
-// DIS_RUN keeps cmd from interpreting the line twice
+// GG_RUN keeps cmd from interpreting the line twice
 const runAfter = (script) => new Promise((resolve, reject) => {
-  const c = spawn('cmd.exe', ['/d /v:on /s /c "start "Disinstallo" /b !DIS_RUN! & exit !errorlevel!"'],
-    { stdio: 'ignore', windowsVerbatimArguments: true, env: { ...process.env, DIS_RUN: `powershell -NoProfile -EncodedCommand ${Buffer.from(script, 'utf16le').toString('base64')}` } });
+  const c = spawn('cmd.exe', ['/d /v:on /s /c "start "GGone" /b !GG_RUN! & exit !errorlevel!"'],
+    { stdio: 'ignore', windowsVerbatimArguments: true, env: { ...process.env, GG_RUN: `powershell -NoProfile -EncodedCommand ${Buffer.from(script, 'utf16le').toString('base64')}` } });
   c.once('error', reject);
   c.once('exit', (code) => (code ? reject(new Error(String(code))) : resolve()));
 });

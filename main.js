@@ -11,7 +11,7 @@ const { tr, setLang, pickLang } = require('./renderer/i18n');
 
 // Portable: all data next to the exe (or to the project in development)
 const baseDir = process.env.PORTABLE_EXECUTABLE_DIR || (app.isPackaged ? path.dirname(process.execPath) : __dirname);
-const DATA = path.join(baseDir, 'DisinstalloData');
+const DATA = path.join(baseDir, 'GGoneData');
 fs.mkdirSync(DATA, { recursive: true });
 app.setPath('userData', path.join(DATA, 'electron'));
 
@@ -90,7 +90,7 @@ const handlers = {
 for (const [name, fn] of Object.entries(handlers)) ipcMain.handle(name, (_e, ...a) => fn(...a));
 
 function createWindow() {
-  win = new BrowserWindow({ width: 1180, height: 800, minWidth: 860, minHeight: 520, title: 'Disinstallo', icon: path.join(__dirname, 'assets', 'icon.ico'), show: false, autoHideMenuBar: true,
+  win = new BrowserWindow({ width: 1180, height: 800, minWidth: 860, minHeight: 520, title: 'GGone', icon: path.join(__dirname, 'assets', 'icon.ico'), show: false, autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true } });
   win.removeMenu();
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -112,5 +112,5 @@ else {
     createWindow();
     if (EXE) setTimeout(() => dropOld(EXE), 15000);
     setTimeout(lookForUpdate, 5000); setInterval(lookForUpdate, 3 * 3600 * 1000);
-  }).catch((e) => { dialog.showErrorBox('Disinstallo', e.message); app.exit(1); });
+  }).catch((e) => { dialog.showErrorBox('GGone', e.message); app.exit(1); });
 }

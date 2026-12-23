@@ -1,10 +1,10 @@
-# <img src="assets/logo.svg" width="40" align="top" alt=""> Disinstallo
+# <img src="assets/logo.svg" width="40" align="top" alt=""> GGone
 
 [English](README.md) · **Italiano**
 
-Quale gioco tolgo per liberare spazio? Disinstallo confronta quanto pesa ogni gioco con quanto tempo è passato dall'ultima volta che ci hai giocato, e te lo dice.
+Quale gioco tolgo per liberare spazio? GGone confronta quanto pesa ogni gioco con quanto tempo è passato dall'ultima volta che ci hai giocato, e te lo dice.
 
-[**Scarica l'ultima versione**](https://github.com/GuZe96/Disinstallo/releases/latest) · Windows, un solo exe, niente da installare · italiano e inglese
+[**Scarica l'ultima versione**](https://github.com/GuZe96/GGone/releases/latest) · Windows, un solo exe, niente da installare · italiano e inglese
 
 ![L'elenco dei giochi con una proposta per 150 GB](docs/it/main.png)
 
@@ -46,17 +46,17 @@ I giochi nelle immagini sono inventati.
 - Fuori da Steam l'ultima volta può venire dall'ultimo avvio che Windows ricorda. È segnata «almeno», perché potresti aver giocato dopo, dal launcher.
 - Mod e file del Workshop vengono pesati, ma non promessi come spazio liberato: Steam potrebbe lasciarli sul disco.
 
-Steam, GOG, Riot e Xbox sono stati controllati su giochi veri. Epic, Ubisoft, EA, Rockstar e Battle.net seguono il formato conosciuto dei loro dati, ma non sono ancora stati provati su un'installazione vera: se manca qualcosa, [apri una segnalazione](https://github.com/GuZe96/Disinstallo/issues).
+Steam, GOG, Riot e Xbox sono stati controllati su giochi veri. Epic, Ubisoft, EA, Rockstar e Battle.net seguono il formato conosciuto dei loro dati, ma non sono ancora stati provati su un'installazione vera: se manca qualcosa, [apri una segnalazione](https://github.com/GuZe96/GGone/issues).
 
 ## Installazione
 
-1. Scarica `Disinstallo-portable.exe` dall'[ultima release](https://github.com/GuZe96/Disinstallo/releases/latest) e mettilo in una cartella tua.
-2. Avvialo. Le impostazioni vengono salvate in `DisinstalloData/`, accanto all'exe.
+1. Scarica `GGone-portable.exe` dall'[ultima release](https://github.com/GuZe96/GGone/releases/latest) e mettilo in una cartella tua.
+2. Avvialo. Le impostazioni vengono salvate in `GGoneData/`, accanto all'exe.
 
-L'exe non è firmato, quindi Windows SmartScreen può mostrare un avviso. Per controllare il file, confronta la sua impronta con quella in `Disinstallo-portable.exe.sha256`:
+L'exe non è firmato, quindi Windows SmartScreen può mostrare un avviso. Per controllare il file, confronta la sua impronta con quella in `GGone-portable.exe.sha256`:
 
 ```powershell
-Get-FileHash .\Disinstallo-portable.exe
+Get-FileHash .\GGone-portable.exe
 ```
 
 ## Sviluppo
@@ -67,14 +67,14 @@ Serve Node.js su Windows. Si comincia con `npm install`.
 | --- | --- |
 | `npm start` | avvia l'app |
 | `npm test` | esegue i test |
-| `npm run dist` | crea `dist/Disinstallo-portable.exe` |
+| `npm run dist` | crea `dist/GGone-portable.exe` |
 | `npx electron tools/icon.js` | ridisegna `assets/icon.ico` dal file SVG |
 
 - I testi dell'interfaccia sono scritti in inglese dentro `tr('…')`; quelli italiani sono in `renderer/it.js`. Se ne manca uno, un test fallisce.
 - Un altro test fallisce se un file diverso dall'aggiornamento contiene codice che cancella file.
 - Nuova versione: aggiorna `version` in `package.json` e `RELEASE_NOTES.md` (inglese e italiano), poi pubblica un tag `v` + versione. GitHub Actions prova, compila e pubblica l'exe con il suo SHA-256, e le app in uso si aggiornano da sole.
 
-I nomi dei negozi appartengono ai rispettivi proprietari. Disinstallo non è affiliato a nessuno di loro.
+I nomi dei negozi appartengono ai rispettivi proprietari. GGone non è affiliato a nessuno di loro.
 
 ## Licenza
 

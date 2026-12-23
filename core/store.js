@@ -1,4 +1,4 @@
-// Settings in DisinstalloData\config.json (atomic writes).
+// Settings in GGoneData\config.json (atomic writes).
 const fs = require('fs');
 const path = require('path');
 

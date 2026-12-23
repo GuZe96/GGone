@@ -1,20 +1,19 @@
-# Disinstallo 1.0.0
+# GGone 1.1.0
 
 *Testo in italiano più in basso.*
 
-First public version: it tells you which games to remove to free up space.
+## What changes
+- **New name.** Disinstallo is now GGone: GG, the "good game" at the end of a match, and gone. Nothing else changes.
 
-- Games from Steam, Epic, GOG, Xbox, Riot, Ubisoft, EA, Rockstar, Battle.net and folders of your choice.
-- Write how much space you need and it suggests which games are enough.
-- Uninstall opens the official uninstaller. The program never deletes games by itself.
-- From here on, it updates itself.
+## Updating from Disinstallo 1.0.0
+The exe has a new name, so this one time it does not replace itself. Download `GGone-portable.exe` and delete the old exe. To keep your settings, put the new exe in the same folder and rename `DisinstalloData` to `GGoneData`. From here on, it updates itself.
 
 ## Install
-Download `Disinstallo-portable.exe`, put it in a folder of your own and start it. Settings stay in `DisinstalloData/` next to the exe.
-The exe is not signed: Windows SmartScreen may show a warning. To check the file, compare its fingerprint with the one in `Disinstallo-portable.exe.sha256`:
+Download `GGone-portable.exe`, put it in a folder of your own and start it. Settings stay in `GGoneData/` next to the exe.
+The exe is not signed: Windows SmartScreen may show a warning. To check the file, compare its fingerprint with the one in `GGone-portable.exe.sha256`:
 
 ```powershell
-Get-FileHash .\Disinstallo-portable.exe
+Get-FileHash .\GGone-portable.exe
 ```
 
 ## Known limits
@@ -24,21 +23,20 @@ Get-FileHash .\Disinstallo-portable.exe
 
 ---
 
-# Disinstallo 1.0.0 (italiano)
+# GGone 1.1.0 (italiano)
 
-Prima versione pubblica: ti dice quali giochi togliere per liberare spazio.
+## Cosa cambia
+- **Nuovo nome.** Disinstallo ora si chiama GGone: GG, il «good game» di fine partita, e gone, «andato». Non cambia altro.
 
-- Giochi di Steam, Epic, GOG, Xbox, Riot, Ubisoft, EA, Rockstar, Battle.net e di cartelle scelte da te.
-- Scrivi quanto spazio ti serve e propone quali giochi bastano.
-- Disinstalla apre il disinstallatore ufficiale. Il programma non cancella mai giochi da solo.
-- Da qui in poi si aggiorna da solo.
+## Aggiornare da Disinstallo 1.0.0
+L'exe ha un nome nuovo, quindi solo per questa volta non si sostituisce da solo. Scarica `GGone-portable.exe` ed elimina l'exe vecchio. Per tenere le impostazioni, metti l'exe nuovo nella stessa cartella e rinomina `DisinstalloData` in `GGoneData`. Da qui in poi si aggiorna da solo.
 
 ## Installazione
-Scarica `Disinstallo-portable.exe`, mettilo in una cartella tua e avvialo. Le impostazioni restano in `DisinstalloData/` accanto all'exe.
-L'exe non è firmato: Windows SmartScreen può mostrare un avviso. Per controllare il file, confronta la sua impronta con quella in `Disinstallo-portable.exe.sha256`:
+Scarica `GGone-portable.exe`, mettilo in una cartella tua e avvialo. Le impostazioni restano in `GGoneData/` accanto all'exe.
+L'exe non è firmato: Windows SmartScreen può mostrare un avviso. Per controllare il file, confronta la sua impronta con quella in `GGone-portable.exe.sha256`:
 
 ```powershell
-Get-FileHash .\Disinstallo-portable.exe
+Get-FileHash .\GGone-portable.exe
 ```
 
 ## Limiti noti

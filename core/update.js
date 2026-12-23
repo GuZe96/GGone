@@ -9,10 +9,10 @@ const { Readable } = require('stream');
 const { pipeline } = require('stream/promises');
 const { tr } = require('../renderer/i18n');
 
-const REPO = 'GuZe96/Disinstallo';
+const REPO = 'GuZe96/GGone';
 const RELEASES = `https://github.com/${REPO}/releases/latest`;
-const ASSET = 'Disinstallo-portable.exe';
-const headers = { 'User-Agent': 'Disinstallo' };
+const ASSET = 'GGone-portable.exe';
+const headers = { 'User-Agent': 'GGone' };
 
 function newer(a, b) {
   const n = (v) => String(v).replace(/^v/, '').split(/[.-]/).slice(0, 3).map((x) => parseInt(x, 10) || 0), x = n(a), y = n(b);

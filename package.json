@@ -1,7 +1,7 @@
 {
-  "name": "disinstallo",
-  "version": "1.0.0",
-  "description": "Disinstallo",
+  "name": "ggone",
+  "version": "1.1.0",
+  "description": "GGone",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -16,8 +16,8 @@
     "electron-builder": "^26.18.0"
   },
   "build": {
-    "appId": "com.disinstallo.app",
-    "productName": "Disinstallo",
+    "appId": "com.ggone.app",
+    "productName": "GGone",
     "directories": {
       "output": "dist"
     },
@@ -37,7 +37,7 @@
       "winCodeSign": "1.1.0"
     },
     "portable": {
-      "artifactName": "Disinstallo-portable.exe"
+      "artifactName": "GGone-portable.exe"
     }
   }
 }
